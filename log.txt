@@ -49,3 +49,4 @@
  - Update requirements-serve.lock and project lockfiles
  - Finalize Phase 2 flood warning system release and documentation
 2026-11-01 18:45:30 - Set up core project layout and dependency requirements
+2026-11-01 11:29:37 - Configure DVC tracking and params.yaml pipeline setup
