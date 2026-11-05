@@ -54,3 +54,4 @@
 2026-11-03 11:46:49 - Add rainfall metrics and hydrological feature extraction in flood/features.py
 2026-11-03 19:45:22 - Implement weather data integration module in flood/weather.py
 2026-11-04 17:29:14 - Add rainfall station interpolation logic in flood/rainfall.py
+2026-11-05 12:20:31 - Build custom flood estimator models in flood/estimators.py
