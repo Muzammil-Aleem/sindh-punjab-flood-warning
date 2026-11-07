@@ -57,3 +57,4 @@
 2026-11-05 12:20:31 - Build custom flood estimator models in flood/estimators.py
 2026-11-05 15:23:22 - Implement core model training pipeline in flood/train.py
 2026-11-06 16:39:43 - Add classification evaluation metrics and PR-AUC in flood/evaluate.py
+2026-11-07 11:52:24 - Implement threshold optimization logic in flood/thresholds.py
