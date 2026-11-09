@@ -60,3 +60,4 @@
 2026-11-07 11:52:24 - Implement threshold optimization logic in flood/thresholds.py
 2026-11-07 18:50:48 - Build model validation script in flood/validate.py
 2026-11-08 16:51:18 - Configure MLflow model registration helper in flood/register.py
+2026-11-09 18:21:49 - Add model bundling utility for serving in flood/bundle.py
