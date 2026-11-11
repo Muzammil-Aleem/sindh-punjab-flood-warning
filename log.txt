@@ -63,3 +63,4 @@
 2026-11-09 18:21:49 - Add model bundling utility for serving in flood/bundle.py
 2026-11-10 10:11:58 - Build real-time inference engine in flood/inference.py
 2026-11-10 16:20:38 - Implement FastAPI web serving routes in flood/api.py
+2026-11-11 17:15:43 - Add health check, readiness, and docs endpoints in flood/api.py
