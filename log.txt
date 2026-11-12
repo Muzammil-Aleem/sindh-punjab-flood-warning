@@ -65,3 +65,4 @@
 2026-11-10 16:20:38 - Implement FastAPI web serving routes in flood/api.py
 2026-11-11 17:15:43 - Add health check, readiness, and docs endpoints in flood/api.py
 2026-11-12 11:17:42 - Configure Prometheus metrics exporter in flood/monitoring.py
+2026-11-12 13:31:44 - Add system and request monitoring instrumentation
