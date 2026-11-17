@@ -72,3 +72,4 @@
 2026-11-15 18:54:16 - Set up Prometheus configuration in monitoring/prometheus.yml
 2026-11-16 16:18:26 - Add custom Alertmanager rules in monitoring/alerts.yml
 2026-11-16 21:33:13 - Configure Grafana datasource in monitoring/grafana/provisioning/datasources/prometheus.yml
+2026-11-17 17:42:39 - Add Grafana dashboard provisioning config in monitoring/grafana/provisioning/dashboards/dashboards.yml
