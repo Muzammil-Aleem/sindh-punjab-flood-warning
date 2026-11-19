@@ -75,3 +75,4 @@
 2026-11-17 17:42:39 - Add Grafana dashboard provisioning config in monitoring/grafana/provisioning/dashboards/dashboards.yml
 2026-11-18 09:50:14 - Build Grafana flood dashboard layout in monitoring/grafana/dashboards/flood-warning.json
 2026-11-19 10:47:35 - Create Dockerfile for multi-stage application container
+2026-11-19 16:13:23 - Set up docker-compose.yml for API, UI, Prometheus, and Grafana services
