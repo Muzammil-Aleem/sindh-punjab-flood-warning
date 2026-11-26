@@ -83,3 +83,4 @@
 2026-11-23 12:46:46 - Write Pytest setup configuration in tests/conftest.py
 2026-11-23 19:14:37 - Add unit tests for feature generation in tests/test_features.py
 2026-11-24 12:56:32 - Add unit tests for data ingestion in tests/test_ingestion.py
+2026-11-25 20:17:55 - Add unit tests for machine learning models in tests/test_models.py
