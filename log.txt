@@ -88,3 +88,4 @@
 2026-11-26 21:51:46 - Add unit tests for rainfall calculation in tests/test_rainfall.py
 2026-11-27 09:45:23 - Add integration tests for API serving endpoints in tests/test_serving.py
 2026-11-28 16:51:53 - Add unit tests for project environment setup in tests/test_setup.py
+2026-11-28 10:20:17 - Add unit tests for data validation rules in tests/test_validation.py
