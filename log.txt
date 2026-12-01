@@ -92,3 +92,4 @@
 2026-11-29 16:52:43 - Add unit tests for weather data features in tests/test_weather.py
 2026-11-30 19:45:34 - Add helper scripts for environment bootstrap in scripts/bootstrap.py
 2026-11-30 10:21:40 - Add configuration helper script in scripts/configure.py
+2026-12-01 10:24:21 - Add model packaging script in scripts/package.py
