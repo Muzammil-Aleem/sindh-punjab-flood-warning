@@ -90,3 +90,4 @@
 2026-11-28 16:51:53 - Add unit tests for project environment setup in tests/test_setup.py
 2026-11-28 10:20:17 - Add unit tests for data validation rules in tests/test_validation.py
 2026-11-29 16:52:43 - Add unit tests for weather data features in tests/test_weather.py
+2026-11-30 19:45:34 - Add helper scripts for environment bootstrap in scripts/bootstrap.py
