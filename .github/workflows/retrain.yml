@@ -1,0 +1,81 @@
+name: Retrain model
+
+# Started manually, monthly, or by the API's drift monitor (repository_dispatch).
+on:
+  workflow_dispatch:
+    inputs:
+      full_pipeline:
+        description: "Re-run the whole DVC pipeline, including data ingestion"
+        type: boolean
+        default: false
+  repository_dispatch:
+    types: [drift-detected]
+  schedule:
+    - cron: "0 3 1 * *"
+
+concurrency:
+  group: retrain
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI || 'https://dagshub.com/Muzammil-Aleem/sindh-punjab-flood-warning.mlflow' }}
+      MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+      MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+      CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
+      EWDS_API_KEY: ${{ secrets.EWDS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record trigger
+        run: |
+          echo "Trigger: ${{ github.event_name }}"
+          echo '${{ toJson(github.event.client_payload) }}'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.14"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.9"
+      - name: Install pinned dependencies
+        run: |
+          uv pip install --system -r requirements.lock
+          uv pip install --system --no-deps -e .
+      - name: Pull versioned data from DagsHub
+        run: |
+          dvc remote modify --local storage auth basic
+          dvc remote modify --local storage user "$MLFLOW_TRACKING_USERNAME"
+          dvc remote modify --local storage password "$MLFLOW_TRACKING_PASSWORD"
+          dvc pull
+      - name: Retrain, evaluate, register and rebuild serving assets
+        run: |
+          if [ "${{ inputs.full_pipeline }}" = "true" ]; then
+            dvc repro
+          else
+            for stage in train evaluate register bundle; do dvc repro --force --single-item "$stage"; done
+          fi
+          cat reports/registry.json
+      - name: Store outputs
+        run: |
+          dvc push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dvc.lock serving
+          if git diff --cached --quiet; then
+            echo "No versioned changes to commit"
+          else
+            git commit -m "Retrain model (${{ github.event_name }})"
+            git push
+          fi
+      - name: Redeploy the API with the new Staging model
+        env:
+          API_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+          UI_HOOK: ${{ secrets.RENDER_UI_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$API_HOOK" ]; then curl -sf -X POST "$API_HOOK" > /dev/null; fi
+          if [ -n "$UI_HOOK" ]; then curl -sf -X POST "$UI_HOOK" > /dev/null; fi

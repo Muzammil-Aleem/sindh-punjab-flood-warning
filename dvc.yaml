@@ -104,3 +104,20 @@ stages:
     outs:
       - reports/registry.json:
           cache: false
+  bundle:
+    cmd: python -m flood.bundle
+    deps:
+      - flood/bundle.py
+      - flood/inference.py
+      - flood/validate.py
+      - flood/common.py
+      - data/features
+      - data/validated
+    params:
+      - features
+      - split
+    outs:
+      - serving/reference.json:
+          cache: false
+      - serving/history.parquet:
+          cache: false

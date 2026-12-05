@@ -1,0 +1,45 @@
+# Render Blueprint: Dashboard → New → Blueprint → select this repository.
+# Both services build from the Dockerfile. Auto-deploy is off: GitHub Actions
+# triggers each deploy through deploy hooks after lint, tests and the image
+# smoke test have passed.
+services:
+  - type: web
+    name: flood-warning-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: MLFLOW_TRACKING_URI
+        value: https://dagshub.com/Muzammil-Aleem/sindh-punjab-flood-warning.mlflow
+      - key: MLFLOW_TRACKING_USERNAME
+        sync: false
+      - key: MLFLOW_TRACKING_PASSWORD
+        sync: false
+      - key: MODEL_URI
+        value: models:/sindh-punjab-flood-warning/Staging
+      - key: MODEL_SOURCE
+        value: registry
+      - key: RETRAIN_GITHUB_REPOSITORY
+        value: Muzammil-Aleem/sindh-punjab-flood-warning
+      - key: RETRAIN_GITHUB_TOKEN
+        sync: false
+
+  - type: web
+    name: flood-warning-ui
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: >-
+      sh -c "exec streamlit run ui/app.py --server.port $PORT --server.address 0.0.0.0
+      --server.headless true"
+    healthCheckPath: /_stcore/health
+    autoDeploy: false
+    envVars:
+      - key: API_URL
+        sync: false

@@ -1,0 +1,36 @@
+groups:
+  - name: flood-warning-service
+    rules:
+      - alert: FloodApiDown
+        expr: up{job="flood-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: The flood-warning API is not responding to scrapes.
+      - alert: FloodModelNotLoaded
+        expr: flood_model_loaded == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: The API is running without a loaded model.
+      - alert: FloodApiHighErrorRate
+        expr: |
+          sum(rate(flood_api_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(flood_api_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: More than 5% of API requests are failing.
+      - alert: FloodApiSlowPredictions
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(flood_api_request_duration_seconds_bucket{endpoint="/predict"}[5m]))) > 0.5
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 95th percentile prediction latency is above 500 ms.
+      - alert: FloodInputDrift
+        expr: flood_dataset_drift == 1
+        labels: {severity: warning}
+        annotations:
+          summary: Recent inputs have drifted from the training data; retraining was requested.

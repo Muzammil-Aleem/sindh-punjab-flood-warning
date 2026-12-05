@@ -444,3 +444,66 @@ stages:
       hash: md5
       md5: a0b62c4df85e3ec763f83b13e49bc99f
       size: 205
+  bundle:
+    cmd: python -m flood.bundle
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 9c1622564cf2bfb755560bd066c37224.dir
+      size: 6342315
+      nfiles: 10
+    - path: data/validated
+      hash: md5
+      md5: 62f8f52e8db1cd30529302a43c9a3dd5.dir
+      size: 305959
+      nfiles: 2
+    - path: flood/bundle.py
+      hash: md5
+      md5: 3d3eb8cdf450e08b730f13b01a4ca68c
+      size: 3053
+    - path: flood/common.py
+      hash: md5
+      md5: af9f68a5c83f2b0cb865d5792b929fa7
+      size: 1275
+    - path: flood/inference.py
+      hash: md5
+      md5: 6db1e3fe98cedbe8594660e7cc935caf
+      size: 7870
+    - path: flood/validate.py
+      hash: md5
+      md5: 7024e4fcae1b3ea60cf66842215f0bf5
+      size: 4311
+    params:
+      params.yaml:
+        features:
+          lags:
+          - 1
+          - 2
+          - 3
+          - 7
+          - 14
+          - 30
+          rolling_windows:
+          - 3
+          - 7
+          - 14
+          - 30
+          horizons:
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          sequence_length: 30
+        split:
+          train_end: '2014-12-31'
+          validation_end: '2021-12-31'
+    outs:
+    - path: serving/history.parquet
+      hash: md5
+      md5: 97f9da52b93b2e4f14851b650a3ac35d
+      size: 35627
+    - path: serving/reference.json
+      hash: md5
+      md5: 967d80712035a7634f8dbe189e546a9d
+      size: 7535

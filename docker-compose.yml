@@ -1,0 +1,85 @@
+# Full local stack: API, UI, Prometheus and Grafana.
+#   docker compose up --build
+# API http://localhost:8000/docs · UI http://localhost:8501
+# Prometheus http://localhost:9090 · Grafana http://localhost:3000
+name: flood-warning
+
+x-image: &image
+  build: .
+  image: flood-warning:latest
+
+services:
+  api:
+    <<: *image
+    ports:
+      - "8000:8000"
+    environment:
+      # Loads models:/sindh-punjab-flood-warning/Staging from DagsHub when these are
+      # set in .env, otherwise falls back to ./models/random_forest.joblib.
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-}
+      MLFLOW_TRACKING_USERNAME: ${MLFLOW_TRACKING_USERNAME:-}
+      MLFLOW_TRACKING_PASSWORD: ${MLFLOW_TRACKING_PASSWORD:-}
+      MODEL_URI: ${MODEL_URI:-models:/sindh-punjab-flood-warning/Staging}
+      PREDICTION_LOG_PATH: /app/logs/predictions.jsonl
+      RETRAIN_GITHUB_REPOSITORY: ${RETRAIN_GITHUB_REPOSITORY:-}
+      RETRAIN_GITHUB_TOKEN: ${RETRAIN_GITHUB_TOKEN:-}
+    volumes:
+      - ./models:/app/models:ro
+      - prediction-logs:/app/logs
+    restart: unless-stopped
+
+  ui:
+    <<: *image
+    command: >-
+      streamlit run ui/app.py --server.port 8501 --server.address 0.0.0.0
+      --server.headless true
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://api:8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/flood-warning.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prediction-logs:
+  prometheus-data:
+  grafana-data:
