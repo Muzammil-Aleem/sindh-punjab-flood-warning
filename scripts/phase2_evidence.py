@@ -65,10 +65,13 @@ def main():
         page = browser.new_page(device_scale_factor=1.5)
         if wanted("ci"):
             capture(page, f"https://github.com/{repository}/actions/workflows/ci-cd.yml",
-                    DESTINATION / "ci_runs.png", wait="CI/CD", height=900)
-            runs = json.load(urllib.request.urlopen(
+                    DESTINATION / "ci_runs.png", wait="workflow run", height=900)
+            token = os.environ.get("GITHUB_TOKEN")
+            request = urllib.request.Request(
                 f"https://api.github.com/repos/{repository}/actions/workflows/ci-cd.yml/runs"
-                "?branch=main&status=success&per_page=1", timeout=60))["workflow_runs"]
+                "?branch=main&status=success&per_page=1",
+                headers={"Authorization": f"Bearer {token}"} if token else {})
+            runs = json.load(urllib.request.urlopen(request, timeout=60))["workflow_runs"]
             if runs:
                 capture(page, runs[0]["html_url"], DESTINATION / "ci_jobs.png",
                         wait="Deploy to Render", height=900)
