@@ -80,14 +80,15 @@ jobs:
             sleep 2
           done
           cat health.json; echo
-          if [ -n "$MLFLOW_TRACKING_PASSWORD" ]; then
-            # Registry credentials are configured: the model must load and predict.
-            test "$code" = "200"
+          # With registry credentials the model must load; without them a public
+          # registry may still serve it anonymously, otherwise health reports 503.
+          if [ -n "$MLFLOW_TRACKING_PASSWORD" ]; then test "$code" = "200"; fi
+          if [ "$code" = "200" ]; then
             curl -sf -X POST localhost:8000/predict -H 'content-type: application/json' \
               -d '{"reach_id": "indus_kotri", "date": "2022-08-25"}' | tee prediction.json
             grep -q '"forecasts"' prediction.json
           else
-            echo "::notice::MLflow secrets not set; checked that the service starts and reports health."
+            echo "::notice::Model not loaded; checked that the service starts and reports health."
             test "$code" = "503"
           fi
           curl -sf localhost:8000/metrics | grep -q flood_api_requests_total
