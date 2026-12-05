@@ -99,7 +99,10 @@ def main():
         [sys.executable, "-m", "pytest", "--collect-only", "-q"],
         cwd=ROOT, capture_output=True, text=True,
     ).stdout
-    test_count = sum(1 for line in tests.splitlines() if "::" in line)
+    # TEST_COUNT overrides when this machine cannot collect every test (e.g. no
+    # ecCodes on Windows); use the count from the CI Tests job.
+    test_count = int(os.environ.get("TEST_COUNT")
+                     or sum(1 for line in tests.splitlines() if "::" in line))
     destination = ROOT / "submission/phase2/Phase2_Report.pdf"
     destination.parent.mkdir(parents=True, exist_ok=True)
     winner = evaluation["models"][registry["winner"]]["test"]
@@ -230,8 +233,10 @@ def main():
         image(fig, "containers.png", 0.07, y - 0.37, 0.86, 0.075,
               "docker compose up --build: API, UI, Prometheus and Grafana running and healthy")
         image(fig, "api_predict.png", 0.07, 0.06, 0.43, y - 0.46,
-              "Live POST /predict for Kotri, 25 Aug 2022")
-        image(fig, "ui.png", 0.52, 0.06, 0.41, y - 0.46, "Live Streamlit dashboard on Render")
+              ("Live" if os.environ.get("LIVE_API_URL") else "Local Docker stack:")
+              + " POST /predict for Kotri, 25 Aug 2022")
+        image(fig, "ui.png", 0.52, 0.06, 0.41, y - 0.46, "Live Streamlit dashboard on Render" if os.environ.get("LIVE_UI_URL")
+              else "Streamlit dashboard (local Docker stack)")
         pdf.savefig(fig)
         plt.close(fig)
 
