@@ -1,0 +1,11 @@
+# Keep the build context to source, serving assets and configuration.
+*
+!pyproject.toml
+!params.yaml
+!requirements-serve.lock
+!.streamlit/
+!flood/
+!serving/
+!ui/
+**/__pycache__
+**/*.py[cod]

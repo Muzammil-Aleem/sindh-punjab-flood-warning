@@ -1,0 +1,2 @@
+# Extra test dependency for the API test client.
+httpx==0.29.0

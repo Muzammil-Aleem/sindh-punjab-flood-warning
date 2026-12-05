@@ -1,0 +1,146 @@
+name: CI/CD
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.14"
+      - run: pip install ruff==0.14.5
+      - run: ruff check flood scripts tests ui
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.14"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.9"
+      - name: Install pinned dependencies
+        run: |
+          uv pip install --system -r requirements.lock -r requirements-serve.lock -r requirements-dev.txt
+          uv pip install --system --no-deps -e .
+      - name: Run pytest
+        run: pytest -q --junitxml=pytest-report.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-report
+          path: pytest-report.xml
+
+  image:
+    name: Build, smoke-test and push image
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: flood-warning:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test the container
+        env:
+          MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI || 'https://dagshub.com/Muzammil-Aleem/sindh-punjab-flood-warning.mlflow' }}
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+        run: |
+          docker run -d --name api -p 8000:8000 \
+            -e MLFLOW_TRACKING_URI -e MLFLOW_TRACKING_USERNAME -e MLFLOW_TRACKING_PASSWORD \
+            flood-warning:ci
+          for attempt in $(seq 1 60); do
+            code=$(curl -s -o health.json -w '%{http_code}' localhost:8000/health || true)
+            [ "$code" = "200" ] || [ "$code" = "503" ] && break
+            sleep 2
+          done
+          cat health.json; echo
+          if [ -n "$MLFLOW_TRACKING_PASSWORD" ]; then
+            # Registry credentials are configured: the model must load and predict.
+            test "$code" = "200"
+            curl -sf -X POST localhost:8000/predict -H 'content-type: application/json' \
+              -d '{"reach_id": "indus_kotri", "date": "2022-08-25"}' | tee prediction.json
+            grep -q '"forecasts"' prediction.json
+          else
+            echo "::notice::MLflow secrets not set; checked that the service starts and reports health."
+            test "$code" = "503"
+          fi
+          curl -sf localhost:8000/metrics | grep -q flood_api_requests_total
+          docker logs api | tail -20
+          docker rm -f api
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push image
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:${{ github.ref_name == 'main' && 'latest' || 'branch' }}
+          cache-from: type=gha
+
+  deploy:
+    name: Deploy to Render
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.LIVE_UI_URL }}
+    steps:
+      - name: Trigger Render deploys
+        env:
+          API_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+          UI_HOOK: ${{ secrets.RENDER_UI_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$API_HOOK" ] || [ -z "$UI_HOOK" ]; then
+            echo "::warning::Render deploy hooks are not configured; skipping deployment."
+            exit 0
+          fi
+          curl -sf -X POST "$API_HOOK" > /dev/null
+          curl -sf -X POST "$UI_HOOK" > /dev/null
+          echo "Render deploys triggered for ${GITHUB_SHA::7}"
+      - name: Wait for the live API
+        if: vars.LIVE_API_URL != ''
+        env:
+          LIVE_API_URL: ${{ vars.LIVE_API_URL }}
+        run: |
+          # Render rebuilds the image; wait for the service to report healthy again.
+          sleep 60
+          for attempt in $(seq 1 40); do
+            if curl -sf "$LIVE_API_URL/health" -o health.json; then cat health.json; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Live API did not become healthy"; exit 1
