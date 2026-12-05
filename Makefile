@@ -65,7 +65,6 @@ evidence-tools: .browser-tools/bin/python
 evidence: evidence-tools
 	PLAYWRIGHT_BROWSERS_PATH=$(CURDIR)/.browser-cache .browser-tools/bin/python scripts/evidence.py
 
-# ---- Phase 2: serving, containers and monitoring ----
 bundle:
 	$(DVC) repro bundle
 

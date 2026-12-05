@@ -32,7 +32,6 @@ def main():
         elif roll < 0.07:
             payload = {"reach_id": reach["id"], "date": "2015-01-01"}
         else:
-            # Monsoon-heavy sampling, as an operational service would see.
             if random.random() < 0.6:
                 start, end = dt.date(last.year, 6, 15), dt.date(last.year, 10, 15)
             else:

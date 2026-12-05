@@ -99,8 +99,6 @@ def main():
         [sys.executable, "-m", "pytest", "--collect-only", "-q"],
         cwd=ROOT, capture_output=True, text=True,
     ).stdout
-    # TEST_COUNT overrides when this machine cannot collect every test (e.g. no
-    # ecCodes on Windows); use the count from the CI Tests job.
     test_count = int(os.environ.get("TEST_COUNT")
                      or sum(1 for line in tests.splitlines() if "::" in line))
     destination = ROOT / "submission/phase2/Phase2_Report.pdf"
@@ -109,7 +107,6 @@ def main():
     persistence = evaluation["models"]["persistence"]["test"]
 
     with PdfPages(destination) as pdf:
-        # Page 1: links, team and project summary
         fig = page("Flood Early Warning for Sindh and Punjab — Phase 2", 1)
         fig.text(0.07, 0.925, "Productionizing the Indus flood classifier: API, containers, "
                  "CI/CD, cloud deployment and monitoring", fontsize=9.5, color="#333333",
@@ -180,7 +177,6 @@ def main():
         pdf.savefig(fig)
         plt.close(fig)
 
-        # Page 2: architecture
         fig = page("Architecture", 2)
         diagram = ROOT / "docs/architecture.png"
         ratio = mpimg.imread(diagram).shape
@@ -221,7 +217,6 @@ def main():
         pdf.savefig(fig)
         plt.close(fig)
 
-        # Page 3: CI/CD, containers and API
         fig = page("CI/CD, containers and the live API", 3)
         y = paragraph(fig,
             "The CI/CD workflow runs on every push and pull request: ruff lint and pytest run in "
@@ -240,7 +235,6 @@ def main():
         pdf.savefig(fig)
         plt.close(fig)
 
-        # Page 4: monitoring and retraining
         fig = page("Monitoring, drift and retraining", 4)
         y = paragraph(fig,
             "Grafana shows traffic by endpoint and status, p50/p95/p99 latency, client and "

@@ -88,14 +88,12 @@ def main():
     axis.text(0.3, 10.2, "Sindh–Punjab Flood Warning — MLOps architecture", fontsize=17,
               weight="bold", color=INK, va="top")
 
-    # Data sources
     zone(axis, 0.3, 5.5, 2.9, 4.1, "sources", "Data sources")
     box(axis, 0.5, 8.35, 2.5, 0.75, "GloFAS v4 discharge", ["Copernicus EWDS (GRIB)"], "sources")
     box(axis, 0.5, 7.45, 2.5, 0.75, "Flood thresholds", ["ECMWF 2-yr return period"], "sources")
     box(axis, 0.5, 6.55, 2.5, 0.75, "CHIRPS rainfall", ["ClimateSERV API"], "sources")
     box(axis, 0.5, 5.65, 2.5, 0.75, "ERA5 weather", ["Open-Meteo archive"], "sources")
 
-    # DVC pipeline
     zone(axis, 3.7, 5.5, 5.6, 4.1, "pipeline", "Training pipeline · DVC (dvc.yaml)")
     names = ["thresholds", "ingest", "validate", "features", "train", "evaluate", "register",
              "bundle"]
@@ -117,7 +115,6 @@ def main():
     axis.text(3.45, 7.75, "download\n& cache", ha="center", va="center", fontsize=7.5,
               color="#6b7280")
 
-    # DagsHub
     zone(axis, 9.8, 5.5, 3.4, 4.1, "dagshub", "DagsHub")
     dvc_store = box(axis, 10.0, 8.0, 3.0, 0.95, "DVC remote storage",
                     ["raw, validated & feature data", "trained models, reports"], "dagshub")
@@ -132,7 +129,6 @@ def main():
     arrow(axis, (9.3, 6.3), side(registry, "left", 0.13), "register winner", color=orange,
           dy=0.15)
 
-    # Legend
     axis.text(13.75, 9.5, "Legend", fontsize=10.5, weight="bold", color=INK, va="top")
     entries = [("#3b82f6", "-", "pipeline stages"), (orange, "-", "data & model storage"),
                ("#7c3aed", "-", "CI/CD"), ("#059669", "-", "serving traffic"),
@@ -142,10 +138,8 @@ def main():
         axis.plot([13.8, 14.4], [y, y], color=color, linestyle=style, linewidth=1.8)
         axis.text(14.55, y, text, fontsize=9, color=INK, va="center")
 
-    # Users
     box(axis, 14.0, 5.6, 2.7, 1.1, "Users", ["browser · public REST (/docs)"], "render")
 
-    # GitHub
     purple = "#7c3aed"
     zone(axis, 0.3, 0.3, 6.6, 4.7, "github", "GitHub")
     repo = box(axis, 0.55, 3.45, 2.3, 1.05, "Repository",
@@ -161,7 +155,6 @@ def main():
     arrow(axis, side(repo, "right"), (3.2, 3.98), "push", color=purple)
     arrow(axis, (3.2, 3.0), side(ghcr, "right", 0.1), "image", color=purple, dy=0.15)
 
-    # Render
     green = "#059669"
     zone(axis, 7.4, 0.3, 5.0, 4.7, "render", "Render (cloud, Docker)")
     ui = box(axis, 10.2, 3.45, 1.95, 1.15, "Streamlit UI",
@@ -177,7 +170,6 @@ def main():
     arrow(axis, (10.6, 5.7), (8.95, 3.1), "load Staging model", color=orange, label_at=0.14,
           dx=-0.35, dy=0.0)
 
-    # Monitoring
     red = "#e11d48"
     zone(axis, 12.9, 0.3, 3.8, 4.7, "monitoring", "Monitoring (docker compose)")
     prometheus = box(axis, 13.15, 2.75, 3.3, 1.55, "Prometheus",
@@ -190,7 +182,6 @@ def main():
     arrow(axis, side(prometheus, "bottom"), side(grafana, "top"), "PromQL", color=red,
           dx=0.45, dy=0)
 
-    # Retraining loop
     arrow(axis, side(api, "left", -0.55), side(retrain, "right", -0.15),
           "repository_dispatch\n(drift-detected)", color=red, dashed=True, label_at=0.5,
           dy=-0.38)

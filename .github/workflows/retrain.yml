@@ -1,6 +1,5 @@
 name: Retrain model
 
-# Started manually, monthly, or by the API's drift monitor (repository_dispatch).
 on:
   workflow_dispatch:
     inputs:

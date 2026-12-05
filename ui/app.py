@@ -12,7 +12,7 @@ import streamlit as st
 API_URL = os.environ.get("API_URL", "http://localhost:8000").rstrip("/")
 if not API_URL.startswith("http"):
     API_URL = f"https://{API_URL}"
-TIMEOUT = 90  # free cloud instances may need to wake up
+TIMEOUT = 90
 
 st.set_page_config(page_title="Indus Flood Early Warning", page_icon="🌊", layout="wide")
 
