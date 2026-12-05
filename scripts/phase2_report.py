@@ -9,6 +9,7 @@ Links come from .env: LIVE_API_URL, LIVE_UI_URL and MLFLOW_TRACKING_URI.
 import json
 import os
 import subprocess
+import sys
 import textwrap
 from pathlib import Path
 
@@ -95,7 +96,7 @@ def main():
                             text=True, check=True).stdout.strip().removesuffix(".git")
     tracking = os.environ.get("MLFLOW_TRACKING_URI", "").rstrip("/")
     tests = subprocess.run(
-        [str(ROOT / ".venv/bin/python"), "-m", "pytest", "--collect-only", "-q"],
+        [sys.executable, "-m", "pytest", "--collect-only", "-q"],
         cwd=ROOT, capture_output=True, text=True,
     ).stdout
     test_count = sum(1 for line in tests.splitlines() if "::" in line)
