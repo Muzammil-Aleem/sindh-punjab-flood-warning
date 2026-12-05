@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   retrain:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
       MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI || 'https://dagshub.com/Muzammil-Aleem/sindh-punjab-flood-warning.mlflow' }}
