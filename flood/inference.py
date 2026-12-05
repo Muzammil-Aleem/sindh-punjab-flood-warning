@@ -161,7 +161,7 @@ def load_model():
             metadata = {"source": "mlflow_registry", "uri": uri}
             try:
                 metadata.update(registry_version(uri))
-            except Exception as error:  # metadata is informative only
+            except Exception as error:
                 log.warning("Could not resolve registry metadata: %s", error)
             return model, metadata
         except Exception as error:

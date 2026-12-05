@@ -1,7 +1,3 @@
-# Render Blueprint: Dashboard → New → Blueprint → select this repository.
-# Both services build from the Dockerfile. Auto-deploy is off: GitHub Actions
-# triggers each deploy through deploy hooks after lint, tests and the image
-# smoke test have passed.
 services:
   - type: web
     name: flood-warning-api

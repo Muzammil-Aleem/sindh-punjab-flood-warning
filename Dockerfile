@@ -1,5 +1,3 @@
-# One image serves both the FastAPI inference service (default command) and the
-# Streamlit UI (docker-compose / Render override the command).
 FROM python:3.11.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

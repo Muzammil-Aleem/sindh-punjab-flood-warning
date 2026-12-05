@@ -80,8 +80,6 @@ jobs:
             sleep 2
           done
           cat health.json; echo
-          # With registry credentials the model must load; without them a public
-          # registry may still serve it anonymously, otherwise health reports 503.
           if [ -n "$MLFLOW_TRACKING_PASSWORD" ]; then test "$code" = "200"; fi
           if [ "$code" = "200" ]; then
             curl -sf -X POST localhost:8000/predict -H 'content-type: application/json' \
@@ -138,7 +136,6 @@ jobs:
         env:
           LIVE_API_URL: ${{ vars.LIVE_API_URL }}
         run: |
-          # Render rebuilds the image; wait for the service to report healthy again.
           sleep 60
           for attempt in $(seq 1 40); do
             if curl -sf "$LIVE_API_URL/health" -o health.json; then cat health.json; exit 0; fi
