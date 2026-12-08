@@ -38,7 +38,8 @@ jobs:
           version: "0.9.9"
       - name: Install pinned dependencies
         run: |
-          uv pip install --system -r requirements.lock -r requirements-serve.lock -r requirements-dev.txt
+          uv pip install --system --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match \
+            -r requirements.lock -r requirements-serve.lock -r requirements-dev.txt -r requirements-sequence.txt
           uv pip install --system --no-deps -e .
       - name: Run pytest
         run: pytest -q --junitxml=pytest-report.xml

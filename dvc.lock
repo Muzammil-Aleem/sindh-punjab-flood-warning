@@ -507,3 +507,88 @@ stages:
       hash: md5
       md5: 967d80712035a7634f8dbe189e546a9d
       size: 7535
+  train_sequence:
+    cmd: python -m flood.sequence
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 9c1622564cf2bfb755560bd066c37224.dir
+      size: 6342315
+      nfiles: 10
+    - path: data/validated/thresholds.csv
+      hash: md5
+      md5: 51e2a526b828f5a73fe4931d153bb64e
+      size: 923
+    - path: flood/common.py
+      hash: md5
+      md5: af9f68a5c83f2b0cb865d5792b929fa7
+      size: 1275
+    - path: flood/sequence.py
+      hash: md5
+      md5: 4c704f68d4f92798e13afed30f72d91c
+      size: 12851
+    - path: flood/train.py
+      hash: md5
+      md5: 65f0e0f1f13884ca448b725b4a0c96c9
+      size: 6079
+    - path: requirements-sequence.txt
+      hash: md5
+      md5: b29c2df6555d6465cfbce3247e28f098
+      size: 41
+    params:
+      params.yaml:
+        features:
+          lags:
+          - 1
+          - 2
+          - 3
+          - 7
+          - 14
+          - 30
+          rolling_windows:
+          - 3
+          - 7
+          - 14
+          - 30
+          horizons:
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          sequence_length: 30
+        sequence_models:
+          inputs:
+          - discharge_ratio
+          - day_sin
+          - day_cos
+          seed: 42
+          batch_size: 128
+          epochs: 40
+          patience: 8
+          learning_rate: 0.001
+          weight_decay: 0.0001
+          lstm:
+            hidden_size: 64
+            num_layers: 2
+            dropout: 0.2
+          transformer:
+            d_model: 32
+            nhead: 4
+            num_layers: 2
+            dim_feedforward: 64
+            dropout: 0.1
+        tracking:
+          experiment: sindh-punjab-flood-warning
+          registered_model: sindh-punjab-flood-warning
+          stage: Staging
+    outs:
+    - path: models_sequence
+      hash: md5
+      md5: 9bc2a37fb0d1af56698658428eb0cfa0.dir
+      size: 293459
+      nfiles: 2
+    - path: reports/sequence_evaluation.json
+      hash: md5
+      md5: e835b78f37ebd06918c4ac7cc382bb42
+      size: 6287

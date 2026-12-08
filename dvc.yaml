@@ -121,3 +121,21 @@ stages:
           cache: false
       - serving/history.parquet:
           cache: false
+  train_sequence:
+    cmd: python -m flood.sequence
+    deps:
+      - flood/sequence.py
+      - flood/train.py
+      - flood/common.py
+      - data/features
+      - data/validated/thresholds.csv
+      - requirements-sequence.txt
+    params:
+      - features
+      - sequence_models
+      - tracking
+    outs:
+      - models_sequence
+    metrics:
+      - reports/sequence_evaluation.json:
+          cache: true

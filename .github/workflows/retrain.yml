@@ -43,7 +43,7 @@ jobs:
           version: "0.9.9"
       - name: Install pinned dependencies
         run: |
-          uv pip install --system -r requirements.lock
+          uv pip install --system --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match -r requirements.lock -r requirements-sequence.txt
           uv pip install --system --no-deps -e .
       - name: Pull versioned data from DagsHub
         run: |
@@ -56,7 +56,7 @@ jobs:
           if [ "${{ inputs.full_pipeline }}" = "true" ]; then
             dvc repro
           else
-            for stage in train evaluate register bundle; do dvc repro --force --single-item "$stage"; done
+            for stage in train evaluate register bundle train_sequence; do dvc repro --force --single-item "$stage"; done
           fi
           cat reports/registry.json
       - name: Store outputs

@@ -19,7 +19,7 @@ UV := $(CURDIR)/.bootstrap/bin/uv
 	$(UV) venv --python 3.11.14 .venv
 
 install: .venv
-	$(UV) pip install --python $(PYTHON) -r requirements.lock -r requirements-serve.lock -r requirements-dev.txt
+	$(UV) pip install --python $(PYTHON) -r requirements.lock -r requirements-serve.lock -r requirements-dev.txt -r requirements-sequence.txt
 	$(UV) pip install --python $(PYTHON) --no-deps -e .
 
 configure:
